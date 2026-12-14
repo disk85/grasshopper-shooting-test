@@ -491,8 +491,12 @@ function drawShareReport(d){
   {key:"ft",label:"FT率",w:88,align:"center"}
  ];
  const tableW=cols.reduce((a,c)=>a+c.w,0);
+ // Ranking ties are all displayed, so calculate the required height from the actual lists.
+ const specs=[["MIDDLE  /  ミドル確率 BEST 5","middle"],["LONG  /  ロング確率 BEST 5","long"],["TOTAL  /  トータル確率 BEST 5","total"]];
+ const rankLists=specs.map(([,key])=>rankingGroups(d,key).filter(o=>o.rank<=5));
+ const maxRankRows=Math.max(1,...rankLists.map(list=>list.length));
  const rankTop=tableTop+headerH+active.length*rowH+50;
- const rankH=360,footerH=90;
+ const rankH=54+maxRankRows*54+36,footerH=90;
  canvas.width=W;canvas.height=rankTop+rankH+footerH;
  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,canvas.height);
  const lime="#9bd34a",ink="#111820",muted="#52616a",line="#27333a",pale="#e9f1f5";
@@ -535,13 +539,12 @@ function drawShareReport(d){
  cols.forEach(c=>{ctx.beginPath();ctx.moveTo(x,tableTop);ctx.lineTo(x,tableTop+headerH+rows.length*rowH);ctx.stroke();x+=c.w});
  ctx.beginPath();ctx.moveTo(x,tableTop);ctx.lineTo(x,tableTop+headerH+rows.length*rowH);ctx.stroke();
  // Three ranking panels
- const specs=[["MIDDLE  /  ミドル確率 BEST 5","middle"],["LONG  /  ロング確率 BEST 5","long"],["TOTAL  /  トータル確率 BEST 5","total"]];
  const gap=26,panelW=(W-margin*2-gap*2)/3;
  specs.forEach(([title,key],idx)=>{
   const px=margin+idx*(panelW+gap),py=rankTop;
   ctx.fillStyle=idx===2?lime:ink;ctx.fillRect(px,py,panelW,54);
   ctx.fillStyle=idx===2?ink:"#ffffff";ctx.font="bold 23px Arial, 'Noto Sans JP', sans-serif";ctx.textAlign="center";ctx.fillText(title,px+panelW/2,py+27);
-  const list=rankingGroups(d,key).filter(o=>o.rank<=5);
+  const list=rankLists[idx];
   list.forEach((o,i)=>{
    const yy=py+72+i*54;
    ctx.strokeStyle="#aab4ba";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px,yy+27);ctx.lineTo(px+panelW,yy+27);ctx.stroke();
